@@ -3,6 +3,7 @@ import { load, store, fresh } from './db.js'
 import { build, canSpell, dict, TOTAL } from './game.js'
 
 const paths = {
+  play: 'M8 5l11 7-11 7z', grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', chart: 'M5 20v-7M12 20V4M19 20v-11', help: 'M9 9a3 3 0 115 2c-1.500 1-2 1.500-2 3M12 18v.5', down: 'M12 3v12M7 11l5 5 5-5M5 21h14',
   back: 'M15 5l-7 7 7 7', gear: 'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',
   shuffle: 'M3 7h4l10 10h4M3 17h4L17 7h4M18 4l3 3-3 3M18 14l3 3-3 3', bulb: 'M9 18h6M10 22h4M12 2a7 7 0 00-4 13h8a7 7 0 00-4-13z'
 }
@@ -46,7 +47,7 @@ function Install() {
   return <button className="install" onClick={async () => {
     if (!evt) return setTip(true)
     await evt.prompt(); window.installEvent = null; setEvt(null)
-  }}>{tip ? 'Open the browser menu, then Add to Home screen' : 'Install app'}</button>
+  }}><Icon n="down" />{tip ? 'Open the browser menu, then Add to Home screen' : 'Install app'}</button>
 }
 
 function Play({ n, save, update }) {
@@ -196,9 +197,9 @@ export default function App() {
   else view = <main className="screen home scene scene0">
     <header className="bar"><span className="coins">{save.coins}</span><button className="round" onClick={() => go('settings')} aria-label="Settings"><Icon n="gear" /></button></header>
     <h1 className="logo" aria-label="Word Find">{['WORD', 'FIND'].map(w => <span key={w}>{[...w].map((c, i) => <i key={i}>{c}</i>)}</span>)}</h1>
-    <button className="big" onClick={() => go('play/' + save.level)}>Play level {save.level}</button>
+    <button className="big" onClick={() => go('play/' + save.level)}><Icon n="play" />Play level {save.level}</button>
     <Install />
-    <nav className="menu"><button onClick={() => go('levels')}>Levels</button><button onClick={() => go('stats')}>Stats</button><button onClick={() => go('help')}>How to play</button></nav>
+    <nav className="menu"><button onClick={() => go('levels')}><Icon n="grid" />Levels</button><button onClick={() => go('stats')}><Icon n="chart" />Stats</button><button onClick={() => go('help')}><Icon n="help" />How to play</button></nav>
   </main>
   return <>{error && <p className="error" role="alert">{error}</p>}<div className="page" key={page}>{view}</div>{!online && <p className="net" role="status">Offline. You can keep playing.</p>}</>
 }

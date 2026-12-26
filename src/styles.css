@@ -51,3 +51,18 @@ button:active{transform:scale(.93)}button:disabled{opacity:.4}:focus-visible{out
 .error,.net{position:fixed;left:16px;right:16px;top:env(safe-area-inset-top);z-index:5;background:#a32020;color:#fff;padding:8px;text-align:center;border-radius:0 0 14px 14px}.net{background:#000c}
 .skeleton{flex:1;border-radius:20px;background:var(--panel)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Buttons: raised face, coloured edge, sinks when pressed */
+button,.scene button{--face:var(--panel);--edge:#0b2e3f40;background:linear-gradient(#fff2,#0000 55%),var(--face);box-shadow:0 5px 0 var(--edge),0 9px 14px #0003;transition:translate .08s,box-shadow .08s}
+button:active:not(:disabled),.scene button:active:not(:disabled){transform:none;translate:0 5px;box-shadow:0 0 0 var(--edge),0 2px 5px #0003}
+.scene button{--face:#fff;--edge:#9fc0cc}
+.scene .big{--face:var(--gold);--edge:#b97c05;display:flex;align-items:center;justify-content:center;gap:10px;position:relative;overflow:hidden}
+.big .icon{fill:currentColor}
+.big::after{content:"";position:absolute;inset:0 auto 0 -40%;width:25%;background:#fff8;transform:skewX(-20deg);animation:shine 3s infinite}
+@keyframes shine{40%,100%{left:130%}}
+.scene .install{background:#1fa394;--face:#1fa394;--edge:#0f685e;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px}
+.scene .menu button{display:grid;justify-items:center;align-content:center;gap:4px;min-height:76px;border-radius:22px;font-size:.9rem}
+.scene .menu button:nth-child(1){--face:#ff8a6b;--edge:#b94d34}
+.scene .menu button:nth-child(2){--face:#5fd3c0;--edge:#268b7c}
+.scene .menu button:nth-child(3){--face:#a9d4ff;--edge:#5c8cba}
+.levels .now,.seg [aria-pressed=true]{--face:var(--gold);--edge:#b97c05}
+button.row{min-height:64px}
