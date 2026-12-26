@@ -24,6 +24,31 @@ const Bar = ({ title, right }) => <header className="bar">
   <h1>{title}</h1>{right || <span className="round ghost" />}
 </header>
 
+function useOnline() {
+  const [on, set] = useState(navigator.onLine)
+  useEffect(() => {
+    const f = () => set(navigator.onLine)
+    addEventListener('online', f); addEventListener('offline', f)
+    return () => { removeEventListener('online', f); removeEventListener('offline', f) }
+  }, [])
+  return on
+}
+
+function Install() {
+  const [evt, setEvt] = useState(window.installEvent)
+  const [tip, setTip] = useState(false)
+  useEffect(() => {
+    const f = () => setEvt(window.installEvent)
+    addEventListener('installready', f)
+    return () => removeEventListener('installready', f)
+  }, [])
+  if (matchMedia('(display-mode: standalone)').matches) return null
+  return <button className="install" onClick={async () => {
+    if (!evt) return setTip(true)
+    await evt.prompt(); window.installEvent = null; setEvt(null)
+  }}>{tip ? 'Open the browser menu, then Add to Home screen' : 'Install app'}</button>
+}
+
 function Play({ n, save, update }) {
   const lvl = useMemo(() => build(n), [n])
   const current = n === save.level
@@ -94,13 +119,14 @@ function Play({ n, save, update }) {
   }
   const cell = `min(${92 / lvl.cols}vw, ${36 / lvl.rows}dvh, 46px)`
 
-  return <main className={'screen play scene' + (n % 4)}>
+  return <main className={'screen play scene scene' + (Math.floor((n - 1) / 5) % 4)}>
     <Bar title={'Level ' + n} right={<span className="coins">{save.coins}</span>} />
     <div className="board"><div className="grid" style={{ '--c': cell, gridTemplateColumns: `repeat(${lvl.cols}, var(--c))`, gridTemplateRows: `repeat(${lvl.rows}, var(--c))` }}>
-      {lvl.cells.map(c => <div key={c.k} className={'tile' + (shown.has(c.k) ? ' on' : '')} style={{ gridColumn: c.x + 1, gridRow: c.y + 1 }}>{shown.has(c.k) && c.ch}</div>)}
+      {lvl.cells.map(c => <div key={c.k} className={'tile' + (shown.has(c.k) ? ' on' : '')} style={{ gridColumn: c.x + 1, gridRow: c.y + 1, '--d': (c.x + c.y) * 45 + 'ms' }}>{shown.has(c.k) && c.ch}</div>)}
     </div></div>
-    <p className="preview" aria-live="polite">{word ? <b>{word}</b> : msg}</p>
-    {done ? <div className="win"><h2>Level complete</h2><p>{current ? '+20 coins' : 'Replay finished'}</p><button className="big" onClick={next}>{n < TOTAL ? 'Next level' : 'Back home'}</button></div>
+    <p className="count">{lvl.words.filter(w => w.keys.every(k => shown.has(k))).length} of {lvl.words.length} words</p>
+    <p className={'preview' + (msg === 'Not a word' ? ' shake' : '')} key={msg} aria-live="polite">{word ? <b>{word}</b> : msg}</p>
+    {done ? <div className="win">{Array.from({ length: 24 }, (_, i) => <i key={i} style={{ '--x': (i * 41) % 100 + '%', '--d': (i % 8) * 90 + 'ms' }} />)}<h2>Level complete</h2><p>{current ? '+20 coins' : 'Replay finished'}</p><button className="big" onClick={next}>{n < TOTAL ? 'Next level' : 'Back home'}</button></div>
       : <div className="controls">
         <button className="round" onClick={() => setOrder(o => [...o].sort(() => Math.random() - 0.5))} aria-label="Shuffle letters"><Icon n="shuffle" /></button>
         <div className="wheel" ref={wheel}
@@ -143,6 +169,7 @@ export default function App() {
   const [save, setSave] = useState(null)
   const [hash, setHash] = useState(location.hash)
   const [error, setError] = useState('')
+  const online = useOnline()
   useEffect(() => {
     load().then(setSave).catch(() => { setError('Progress cannot be saved in this browser.'); setSave(fresh()) })
     const on = () => setHash(location.hash)
@@ -166,11 +193,12 @@ export default function App() {
     {[['Levels solved', save.level - 1], ['Words found', save.words], ['Coins', save.coins]].map(([a, b]) => <div className="row" key={a}>{a}<b>{b}</b></div>)}</main>
   else if (page === 'help') view = <main className="screen"><Bar title="How to play" />
     <ul className="help"><li>Drag across the letters to spell a word, then lift your finger.</li><li>Words that belong in the crossword fill their tiles.</li><li>Other real words earn 2 coins.</li><li>A hint reveals one letter for 50 coins.</li><li>On a keyboard, type a word and press Enter.</li></ul></main>
-  else view = <main className="screen home scene1">
+  else view = <main className="screen home scene scene0">
     <header className="bar"><span className="coins">{save.coins}</span><button className="round" onClick={() => go('settings')} aria-label="Settings"><Icon n="gear" /></button></header>
     <h1 className="logo" aria-label="Word Find">{['WORD', 'FIND'].map(w => <span key={w}>{[...w].map((c, i) => <i key={i}>{c}</i>)}</span>)}</h1>
     <button className="big" onClick={() => go('play/' + save.level)}>Play level {save.level}</button>
+    <Install />
     <nav className="menu"><button onClick={() => go('levels')}>Levels</button><button onClick={() => go('stats')}>Stats</button><button onClick={() => go('help')}>How to play</button></nav>
   </main>
-  return <>{error && <p className="error" role="alert">{error}</p>}{view}</>
+  return <>{error && <p className="error" role="alert">{error}</p>}<div className="page" key={page}>{view}</div>{!online && <p className="net" role="status">Offline. You can keep playing.</p>}</>
 }

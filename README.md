@@ -1,8 +1,6 @@
 # wordfind
-Swipe-the-letters crossword game, 1999 levels. React + Vite, progress in IndexedDB.
+Swipe-the-letters crossword, 1999 levels, installable, works offline. React + Vite, progress in IndexedDB.
 
-    npm install
-    npm run dev
+    npm install && npm run dev
 
-Pushing to `main` deploys to GitHub Pages (Settings > Pages > Source: GitHub Actions).
-`scripts/make_levels.py` regenerates the level data (needs the en_US hunspell dictionary).
+Pushing to `main` deploys to GitHub Pages. Edit `scripts/words.txt`, then `node scripts/levels.mjs` to remake levels.
